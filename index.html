@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konyalı Hacıbey QR Menü</title>
+<style>
+:root{
+  --bg:#f6f1ea; --card:#fff; --ink:#2a1a17; --muted:#7a6a64; --line:#e7ddd2;
+  --brand:#6e1423; --brand-d:#561a28; --gold:#c8963e; --chip:#efe5d8;
+  --ph1:#e9dccb; --ph2:#d9c4a8;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:120px}
+body{font-family:"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+
+/* header */
+.top{background:var(--brand-d);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 18px}
+.logo{display:flex;flex-direction:column;line-height:1}
+.logo b{font-family:Georgia,serif;font-size:21px;letter-spacing:.5px}
+.logo small{font-size:10px;letter-spacing:3px;color:var(--gold);margin-top:3px}
+.top nav{display:flex;gap:16px;font-size:12px;letter-spacing:.5px;text-transform:uppercase}
+.top nav button{color:#fff;opacity:.9}
+
+/* hero */
+.hero{background:linear-gradient(160deg,var(--brand) 0%,var(--brand-d) 100%);color:#fff;text-align:center;padding:26px 18px 30px}
+.hero h1{font-family:Georgia,serif;font-weight:400;font-size:26px}
+.hero p{font-size:13px;color:#e8cfa0;margin-top:6px;letter-spacing:1px}
+
+/* sticky bar */
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.search{padding:10px 14px 4px;display:flex;gap:8px}
+.search input{flex:1;padding:10px 14px;border:1px solid var(--line);border-radius:999px;font-size:14px;background:#fff;outline:none}
+.search input:focus{border-color:var(--brand)}
+.fbtn{padding:0 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px;white-space:nowrap}
+.fbtn.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 14px 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{text-decoration:none;flex:none;padding:8px 14px;border-radius:999px;background:var(--chip);font-size:12.5px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;color:#5a4640}
+.chip.on{background:var(--brand);color:#fff}
+
+main{max-width:1100px;margin:0 auto;padding:6px 14px 60px}
+main[hidden]{display:none}
+.cat{margin-top:26px}
+.cat-h{display:flex;align-items:baseline;gap:10px;padding:14px 16px;background:var(--brand-d);color:#fff;border-radius:6px;margin-bottom:14px;position:relative;overflow:hidden}
+.cat-h::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(200,150,62,.18)}
+.cat-h h2{font-size:15px;letter-spacing:1.5px;text-transform:uppercase}
+.cat-h span{font-family:Georgia,serif;font-style:italic;color:var(--gold);font-size:14px}
+.cat-note{font-size:12.5px;color:var(--muted);margin:-6px 2px 12px}
+
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+
+/* item card: text left, photo right */
+.item{background:var(--card);border-radius:8px;border:1px solid var(--line);display:flex;gap:12px;padding:12px;transition:.15s}
+.item .txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.item h3{font-size:15.5px;font-weight:700;letter-spacing:.2px;text-transform:uppercase;line-height:1.25}
+.item .en{font-family:Georgia,serif;font-style:italic;color:var(--gold);font-size:13px;margin-top:2px}
+.item .price{margin-top:6px;font-weight:700;color:var(--brand);font-size:15px}
+.item .price.ask{font-weight:500;font-size:12.5px;color:var(--muted)}
+.alg{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.alg i{width:26px;height:26px;border-radius:50%;background:#3b3230;color:#fff;font-style:normal;font-size:13px;display:grid;place-items:center}
+.alg i.hit{background:#c0392b;box-shadow:0 0 0 2px #fff,0 0 0 4px #c0392b}
+.alg i.tag{width:auto;padding:0 9px;border-radius:999px;font-size:11px;background:#e3efe0;color:#2f6a2c}
+.alg i.tag.hot{background:#f9dddb;color:#a02a20}
+.desc{margin-top:8px;font-size:13px;line-height:1.45;color:#4a3b36}
+.note{margin-top:6px;font-size:12px;line-height:1.4;color:var(--muted);padding:6px 9px;background:#faf5ee;border-left:3px solid var(--gold);border-radius:3px}
+.photo{flex:none;width:120px;height:120px;border-radius:8px;background:linear-gradient(135deg,var(--ph1),var(--ph2));display:grid;place-items:center;color:#a88c6c;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}
+.photo svg{width:34px;height:34px;opacity:.6}
+@media(min-width:760px){.photo{width:124px;height:124px}}
+.item.warn{border-color:#c0392b;background:#fff6f5}
+.item.warn::before{content:"⚠ Seçtiğiniz alerjeni içerir";position:absolute;font-size:0}
+.warnline{display:none;margin-top:6px;font-size:12px;font-weight:700;color:#c0392b}
+.item.warn .warnline{display:block}
+
+/* drinks: compact rows */
+.list{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 14px}
+.row{display:flex;align-items:baseline;gap:8px;padding:11px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border:0}
+.row .n{flex:1}
+.row b{font-size:14px;text-transform:uppercase;letter-spacing:.2px}
+.row em{font-family:Georgia,serif;color:var(--gold);font-size:13px;margin-left:6px}
+.row .p{font-weight:700;color:var(--brand)}
+.row small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:20px}
+@media(min-width:760px){.modal{align-items:center}.sheet{border-radius:16px}}
+.sheet h4{font-family:Georgia,serif;font-size:20px;margin-bottom:4px}
+.sheet p.s{font-size:13px;color:var(--muted);margin-bottom:14px}
+.alist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.aopt{display:flex;align-items:center;gap:9px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;font-size:13px;text-align:left}
+.aopt i{width:28px;height:28px;border-radius:50%;background:#3b3230;color:#fff;display:grid;place-items:center;font-style:normal;font-size:14px;flex:none}
+.aopt.on{border-color:#c0392b;background:#fff1ef}
+.aopt.on i{background:#c0392b}
+.sheet .act{display:flex;gap:8px;margin-top:16px}
+.sheet .act button{flex:1;padding:12px;border-radius:10px;font-weight:700}
+.b1{background:var(--brand);color:#fff}.b2{background:var(--chip)}
+.disc{font-size:11.5px;color:var(--muted);margin-top:14px;line-height:1.5}
+.about{text-align:center;color:var(--muted);font-size:13px;line-height:1.6;padding:30px 20px 10px}
+.about b{font-family:Georgia,serif;color:var(--brand);font-size:16px;display:block;margin-bottom:6px}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.tiles{display:grid;gap:12px;margin-top:18px}
+.tile{position:relative;display:flex;align-items:center;justify-content:space-between;width:100%;min-height:104px;padding:0 22px;border-radius:10px;color:#fff;text-align:left;overflow:hidden;background-size:cover;background-position:center;box-shadow:0 2px 8px rgba(60,20,20,.18)}
+.tile::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.15))}
+.tile>*{position:relative}
+.tile h2{font-size:17px;letter-spacing:1.5px;text-transform:uppercase}
+.tile span{display:block;font-family:Georgia,serif;font-style:italic;color:#f0d49a;font-size:14px;margin-top:3px}
+.tile svg{width:22px;height:22px}
+.fbtn.wide{display:block;width:100%;margin-top:16px;padding:14px}
+.back{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;width:100%;padding:14px 16px;background:var(--bg);border-bottom:1px solid var(--line);font-weight:700;color:var(--brand)}
+.acc{display:block}
+.panel{padding:12px 0 6px}
+.panel[hidden]{display:none}
+.tile svg{transition:transform .2s}
+.tile.open svg{transform:rotate(90deg)}
+.alg{gap:6px}
+.alg .ac{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:3px 9px 3px 3px;border-radius:999px;background:#f0e8df;color:#3b3230}
+.alg .ac i{width:20px;height:20px;font-size:11px}
+.photo{align-self:flex-start}
+.brands{display:flex;gap:6px;margin:6px 0 2px;flex-wrap:wrap}
+.brand{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:13px;padding:5px 12px;border-radius:999px;letter-spacing:.2px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;padding:4px 12px}
+.row{flex-direction:column;align-items:stretch;gap:2px;padding:10px 0}
+.row .n b{display:block;font-size:13px;line-height:1.25}
+.row .n em{display:block;margin:1px 0 0;font-size:12px}
+.row .p{font-size:14px}
+.row{justify-content:flex-start}
+.row .n{flex:none}
+.sub{grid-column:1/-1;margin:14px 0 2px;padding-bottom:6px;border-bottom:2px solid var(--gold);font-family:Georgia,serif;font-style:italic;color:var(--brand);font-size:16px}
+.sub:first-child{margin-top:8px}
+.lang{display:flex;border:1px solid rgba(255,255,255,.4);border-radius:999px;overflow:hidden}
+.lang button{color:#fff;padding:5px 12px;font-size:12px;font-weight:700;letter-spacing:.5px}
+.lang button.on{background:var(--gold);color:#2a1a17}
+
+.brand{display:flex;align-items:center;gap:10px}.kb-s{width:42px;height:25px}
+.soc{display:flex;flex-direction:column;gap:10px}
+.soc a{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-size:13px}
+.soc img,.soc svg{width:22px;height:22px;border-radius:6px;flex:none}
+.pay{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:7px 12px}
+.pay img{display:block;height:34px;width:auto}.pay .p-t{height:40px}.pay .p-m{height:32px}.pay .p-k{height:24px}
+.welcome{text-align:center;padding:30px 16px 4px;scroll-margin-top:60px}
+.welcome h1{font-family:Georgia,serif;font-weight:400;font-size:28px;color:var(--brand)}
+.welcome p{margin-top:6px;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.tile{background-color:var(--brand-d)!important}
+.tile::before{display:none}
+.tile.has-cover::before{display:block}
+.item{align-items:flex-start}
+.toros{flex:none;width:40px;height:auto;align-self:center}
+.about{border-top:2px solid var(--gold);max-width:260px;margin:34px auto 0}
+.logo b{white-space:nowrap;font-size:18px}
+.soc a{white-space:nowrap;font-size:12px}
+.pay{gap:8px;padding:6px 9px}.pay img{height:30px}.pay .p-t{height:36px}.pay .p-m{height:28px}.pay .p-k{height:20px}
+.info{margin-top:30px}
+
+
+/* ===== bordo panel + çizgi film açılışı ===== */
+.top{position:sticky;top:0;z-index:50;padding:10px 16px}
+.hbrand{display:flex;align-items:center;gap:10px}
+.kb-s{height:36px;width:auto;display:block}
+.logo b{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:18px;white-space:nowrap}
+body.go .hbrand{opacity:0;animation:fadeIn .9s ease-out 8s forwards}
+@keyframes fadeIn{to{opacity:1}}
+.intro{background:var(--brand-d);color:#fff;min-height:calc(100svh - 110px);display:flex;flex-direction:column;padding:0 0 22px;overflow:hidden}
+.stagewrap{flex:1;display:flex;align-items:center;justify-content:center;min-height:270px}
+.stage{position:relative;width:min(100%,480px);height:250px;flex:none;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.info{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;padding:0 16px;margin-top:6px}
+.ov{position:absolute;left:0;top:32px;width:170px;height:190px;overflow:visible;transform:translateX(-200px);filter:url(#pen)}
+.ov-b{z-index:1}.ov-f{z-index:5}
+.ov *{fill:none;stroke:#f4e7cf;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ov .body{fill:var(--brand-d)}
+.ov .dk{fill:#240810;stroke:none}
+.ov .fl{opacity:0}.ov .fl path{stroke:#f2a03d;fill:rgba(242,160,61,.5)}
+.ov .sm{opacity:0}
+.pl{position:absolute;left:0;top:108px;width:540px;height:48px;z-index:2;transform:translateX(calc(var(--S,400px) + 30px));filter:url(#pen)}
+.pl *{fill:none;stroke:#f4e7cf;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pl .blade{fill:rgba(217,179,108,.4)}.pl .hat{stroke-width:1.4;opacity:.6}
+.klogo{position:absolute;z-index:4;width:80px;height:auto;left:calc(var(--lc,100px) - 40px);top:106px;filter:drop-shadow(0 2px 5px rgba(0,0,0,.35))}
+.kt{position:absolute;z-index:3;left:calc(var(--lc,100px) + 50px);top:106px;height:52px;display:flex;flex-direction:column;justify-content:center;white-space:nowrap}
+.kt span{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-size:clamp(23px,7.2vw,30px);line-height:1.1;color:#f1c76a;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.kt small{margin-top:5px;font-size:11px;letter-spacing:4px;color:var(--gold)}
+
+/* animasyon: kareli (stop-motion) */
+body.go .ov{animation:ovx 9s steps(10) both}
+body.go .pl{animation:plx 9s steps(10) both}
+body.go .klogo{animation:lgx 9s steps(10) both}
+body.go .kt{animation:ktr 9s steps(10) both}
+@keyframes ovx{0%,51%{transform:translateX(0)}62.2%,100%{transform:translateX(-200px)}}
+@keyframes plx{0%,11.1%{transform:translateX(calc(var(--S) + 30px))}26.7%,33.3%{transform:translateX(88px)}48.9%,51%{transform:translateX(calc(var(--cxo) - 47px))}62.2%,100%{transform:translateX(calc(var(--S) + 30px))}}
+@keyframes lgx{0%{opacity:0;transform:translateX(calc(135px - var(--lc)))}28.7%{opacity:0;transform:translateX(calc(135px - var(--lc)))}29.1%{opacity:1}33.3%{transform:translateX(calc(135px - var(--lc)))}48.9%,65.6%{opacity:1;transform:translateX(var(--sh))}74.4%,100%{opacity:1;transform:translateX(0)}}
+@keyframes ktr{0%,73.3%{clip-path:inset(-10px 100% -10px 0)}84.4%,100%{clip-path:inset(-10px -10px -10px 0)}}
+body.go .ov .dr{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .9s steps(8) var(--d,0s) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+body.go .ov .dk{opacity:0;animation:fadeIn .1s steps(1) .9s forwards}
+body.go .ov .fa{animation:blinkA .5s steps(1) 1.2s infinite}
+body.go .ov .fb{animation:blinkB .5s steps(1) 1.2s infinite}
+body.go .ov .sa{animation:blinkA .8s steps(1) 1.4s infinite}
+body.go .ov .sb{animation:blinkB .8s steps(1) 1.4s infinite}
+@keyframes blinkA{0%{opacity:1}50%{opacity:0}}
+@keyframes blinkB{0%{opacity:0}50%{opacity:1}}
+
+
+/* dil geçişi */
+#tiles,.welcome,.about,#gTxt{transition:opacity .4s ease}
+body.swap #tiles,body.swap .welcome,body.swap .about,body.swap #gTxt{opacity:0}
+.lang{position:relative;overflow:hidden}
+.lang::before{content:"";position:absolute;top:0;bottom:0;left:0;width:50%;background:var(--gold);border-radius:999px;transition:transform .38s cubic-bezier(.65,0,.25,1)}
+.lang[data-l="en"]::before{transform:translateX(100%)}
+.lang button{position:relative;z-index:1;min-width:46px;text-align:center;transition:color .3s ease}
+.lang button.on{background:none;color:#2a1a17}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="pen" x="-3%" y="-8%" width="106%" height="116%"><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="2" result="n"><animate attributeName="seed" values="2;7;12;17" dur=".64s" calcMode="discrete" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="3"/></filter>
+
+</defs></svg>
+
+<header class="top">
+  <div class="hbrand"><img class="kb-s" src="img/logos/kb.png" alt="K&B"><div class="logo"><b>Konyalı Hacıbey</b><small>SINCE 2002</small></div></div>
+  <div class="lang"><button data-l="tr">TR</button><button data-l="en">EN</button></div>
+</header>
+
+<section class="intro" id="intro">
+  <div class="stagewrap"><div class="stage" id="stage" title="">
+    <svg class="ov ov-b" viewBox="0 0 170 190" aria-hidden="true">
+      <path class="dk" d="M112 100 Q112 66 166 72 L166 128 H112 Z"/>
+      <g class="fl fa"><path d="M122 128 q3 -16 8 -6 q2 -18 9 -4 q3 -16 9 -2 q3 -10 9 4 l-1 8 z"/></g>
+      <g class="fl fb"><path d="M122 128 q5 -10 8 -3 q4 -13 8 -5 q4 -19 10 -3 q2 -12 9 2 l-2 9 z"/></g>
+      <g class="sm sa"><path d="M72 28 q-9 -5 -1 -10 q9 -5 1 -10"/><path d="M96 22 q-8 -4 -1 -9 q8 -4 1 -9"/></g>
+      <g class="sm sb"><path d="M74 26 q9 -5 1 -10 q-9 -5 -1 -10"/><path d="M94 24 q8 -4 1 -9 q-8 -4 -1 -9"/></g>
+    </svg>
+    <svg class="pl" viewBox="0 0 540 48" aria-hidden="true">
+      <path class="blade" d="M3 24 Q3 4 32 4 H66 Q93 4 93 24 Q93 44 66 44 H32 Q3 44 3 24 Z"/>
+      <path class="hat" d="M18 38 L38 10 M32 40 L52 10 M46 40 L66 10 M60 40 L80 10"/>
+      <path d="M93 19 H524 M93 29 H524 M524 14 Q540 24 524 34"/>
+    </svg>
+    <div class="kt" id="kt"><span>Konyalı Hacıbey</span><small>SINCE 2002</small></div>
+    <img class="klogo" src="img/logos/kb.png" alt="K&amp;B">
+    <svg class="ov ov-f" viewBox="0 0 170 190" aria-hidden="true">
+      <path class="body dr" pathLength="1" style="--d:0s" d="M4 188 V104 Q4 34 88 34 Q150 34 166 72 Q112 66 112 100 V128 H166 V188 Z"/>
+      <path class="dr" pathLength="1" style="--d:.5s" d="M12 154 H104 M12 174 H160 M44 134 H104 M12 134 H30"/>
+      <path class="dr" pathLength="1" style="--d:.7s" d="M32 134 V154 M62 134 V154 M92 134 V154 M18 154 V174 M48 154 V174 M78 154 V174 M108 154 V174 M138 154 V174"/>
+      <path class="dr" pathLength="1" style="--d:.9s" d="M14 112 L34 90 M14 128 L50 80 M22 132 L62 70 M38 134 L76 62 M56 134 L90 60"/>
+    </svg>
+  </div></div>
+  <div class="info">
+    <div class="soc">
+      <a href="https://www.instagram.com/konyalihacibey/" target="_blank" rel="noopener"><img src="img/logos/instagram.png" alt="Instagram"><span>@konyalihacibey</span></a>
+      <a id="gLink" href="https://www.google.com/maps/search/?api=1&query=Konyal%C4%B1+Hac%C4%B1bey+Alanya" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path fill="#fbbc04" d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z"/></svg><span id="gTxt">Bizi değerlendirin</span></a>
+    </div>
+    <div class="pay"><img src="img/logos/toros.png" alt="Akdeniz Toros" class="p-t"><img src="img/logos/multinet.png" alt="Multinet" class="p-m"><img src="img/logos/ticket-edenred.png" alt="Ticket Edenred" class="p-k"></div>
+  </div>
+</section>
+
+<section class="welcome" id="welcome">
+  <h1 id="hello">Hoş Geldiniz</h1>
+  <p id="click">Menü için tıklayın</p>
+</section>
+
+<main id="home"><div class="tiles" id="tiles"></div></main>
+
+<div class="about" id="foot">
+  <b>Afiyet Olsun</b>
+  Kullandığımız yoğurt, peynir, tereyağı, un ve et Konya ve Ereğli ilçemizden gelmektedir. Etlerimiz İslami usullere göre kesilmiş olup helal gıda ürünleri kullanılmaktadır.
+</div>
+
+
+<script>
+/* ---------- Alerjenler ---------- */
+const ALG = {
+  gluten:{n:"Gluten (buğday)",e:"🌾"},
+  sut:{n:"Süt ve ürünleri",e:"🥛"},
+  yumurta:{n:"Yumurta",e:"🥚"},
+  susam:{n:"Susam",e:"⚪"},
+  kereviz:{n:"Kereviz",e:"🌿"},
+  hardal:{n:"Hardal",e:"🟡"},
+  soya:{n:"Soya",e:"🫘"},
+  kabuklu:{n:"Kuruyemiş (fıstık vb.)",e:"🥜"},
+  sulfit:{n:"Sülfit",e:"🍷"}
+};
+
+/* ---------- Menü verisi ----------
+   a: alerjen listesi (menüde yazmıyor — tahmini, restoran onaylamalı)
+   p: fiyat (null = fiyat yok / sorunuz)  img: fotoğraf yolu (sonra eklenecek) */
+const FALLBACK_MENU = [
+ {id:"corba",t:"Çorbalar & Yan Ürünler",en:"Soups & Sides",items:[
+  {n:"Mercimek Çorbası",en:"Lentil soup",p:140,d:"Kemik suyundan yapılır.",a:["gluten"]},
+  {n:"Tavuk Çorbası",en:"Chicken soup",p:180,d:"Arabaşı çorbası.",a:["gluten","sut"]},
+  {n:"Bamya Çorbası",en:"Okra soup",p:285,d:"Kuzu kuşbaşı eti ve çiçek bamya ile enfes bir tat.",a:["gluten"]},
+  {n:"Kelle Paça Çorbası",en:"Head trotter soup",p:null,d:"Kemik suyundan yapılır.",a:["sut","sulfit"]},
+  {n:"Günün Yemeği",en:"Dish of the day",p:null,d:"Günün özel yemeği.",a:[]},
+  {n:"Pirinç Pilavı",en:"Rice",p:120,d:"",a:[]},
+  {n:"Bulgur Pilavı",en:"Wheat rice",p:120,d:"",a:["gluten"]},
+  {n:"Patates Kızartması",en:"Potato chips",p:150,d:"",a:[]},
+  {n:"Közde Biber (Porsiyon)",en:"Grilled green pepper",p:50,d:"",a:[]},
+  {n:"Közde Soğan (Porsiyon)",en:"Grilled onion",p:50,d:"",a:[]},
+  {n:"Közde Domates (Porsiyon)",en:"Grilled tomato",p:50,d:"",a:[]}
+ ]},
+
+ {id:"izgara",t:"Izgaralar",en:"Grills",note:"Tavuk ürünlerimizde TOROS markası kullanılmaktadır.",items:[
+  {n:"Adana Kebap",en:"Adana kebab",p:550,d:"",a:["gluten"],tags:["acı"]},
+  {n:"Urfa Kebap",en:"Urfa kebab",p:550,d:"",a:["gluten"]},
+  {n:"Beyti Kebap",en:"Beyti special",p:650,d:"",a:["gluten","sut"]},
+  {n:"Izgara Köfte",en:"Grilled meatballs",p:500,d:"",a:["gluten","yumurta"]},
+  {n:"Fırın Kebap (İncik)",en:"Lamb shank in oven",p:975,d:"Kuzu etin fırında tavada kendi yağında pişmesi ile 2 saat 10 dk. içinde öğle servisine hazır edilir. Gün içerisinde mevcuttur.",a:[]},
+  {n:"Ali Nazik",en:"Ali Nazik special",p:650,d:"",a:["sut"]},
+  {n:"Saç Kavurma",en:"Fried meat in casserole",p:600,d:"",a:[]},
+  {n:"Patlıcan Kebap",en:"Aubergine kebab",p:575,d:"",a:["gluten"]},
+  {n:"Tepsi Kebap",en:"Tray kebab",p:650,d:"",a:["gluten"]},
+  {n:"Kuzu Şiş",en:"Lamb on skewer",p:600,d:"",a:["gluten"]},
+  {n:"Kuzu Pirzola",en:"Lamb cutlet",p:1100,d:"",a:[]},
+  {n:"Karışık Izgara",en:"Mixed grill",p:1300,d:"",a:["gluten"]},
+  {n:"Osmaniş Kebap (Et)",en:"Osmanish kebab (meat)",p:650,d:"",a:["gluten","sut"]},
+  {n:"Osmaniş Kebap (Tavuk)",en:"Osmanish kebab (chicken)",p:600,d:"",a:["gluten","sut"]},
+  {n:"Tereyağlı Ciğer",en:"Fried liver with butter",p:null,d:"",a:["sut"]}
+ ]},
+
+ {id:"tavuk",t:"Tavuklar",en:"Chickens",note:"Tavuk ürünlerimizde TOROS markası kullanılmaktadır.",items:[
+  {n:"Tavuk Şiş",en:"Chicken shish kebab",p:415,d:"",a:[]},
+  {n:"Tavuk Kanat",en:"Chicken wings",p:485,d:"",a:[]},
+  {n:"Tavuk Bonfile",en:"Chicken fillet",p:485,d:"",a:[]},
+  {n:"Tavuk Izgara",en:"Chicken grill",p:465,d:"",a:[]},
+  {n:"Tavuk Pirzola",en:"Chicken chops",p:465,d:"",a:[]},
+  {n:"Köri Soslu Tavuk",en:"Chicken curry",p:550,d:"",a:["sut","gluten"]}
+ ]},
+
+ {id:"durum",t:"Dürümler",en:"Wraps",items:[
+  {n:"Adana Dürüm",en:"Adana kebab wrap",p:290,d:"",a:["gluten"],tags:["acı"]},
+  {n:"Tavuk Dürüm",en:"Chicken wrap",p:275,d:"",a:["gluten"]},
+  {n:"Köfte Dürüm",en:"Meatball wrap",p:275,d:"",a:["gluten","yumurta"]},
+  {n:"Kuzu Şiş Dürüm",en:"Lamb shish kebab wrap",p:345,d:"",a:["gluten"]},
+  {n:"Ciğer Dürüm",en:"Liver grill wrap",p:null,d:"",a:["gluten"]}
+ ]},
+
+ {id:"pide",t:"Pideler",en:"Turkish Pitta",items:[
+  {n:"Etli Ekmek",en:"Mince meat",p:350,d:"Sinirleri alınmış kıymanın sebze ile buluşması.",a:["gluten"]},
+  {n:"Mevlana (Kıymalı Kaşarlı)",en:"Mince meat and mozzarella",p:395,d:"Kıyma ve kaşarın sentezi.",a:["gluten","sut"]},
+  {n:"Kuşbaşılı Bıçakarası",en:"Chopped meat",p:420,d:"Küp küp doğranmış dana tranç, soğansız sebze ile buluşması.",a:["gluten"]},
+  {n:"Recai (Kuşbaşılı Kaşarlı)",en:"Chopped meat and mozzarella",p:445,d:"Kuşbaşı ve kaşarın sentezi.",a:["gluten","sut"]},
+  {n:"KHB Spesyal",en:"Mince, chopped meat, mozzarella",p:475,d:"Kıyma, kuşbaşı, peynir (üçlü menü).",a:["gluten","sut"]},
+  {n:"Sade Kıymalı Kekikli",en:"Mince meat with thyme",p:475,d:"Sebzesiz, kıymanın kekikle servisi.",a:["gluten"]},
+  {n:"Sucuklu Sebzeli Kaşarlı",en:"Sausages, vegetables, cheese",p:460,d:"",a:["gluten","sut"]},
+  {n:"Sucuklu Yumurtalı",en:"Sausage and egg",p:485,d:"Kaşar, sucuk ve yumurtanın hamurla buluşması.",a:["gluten","sut","yumurta"]},
+  {n:"Mantarlı",en:"Mozzarella and mushrooms",p:385,d:"Kaşar ve mantarın hamurla buluşması.",a:["gluten","sut"]},
+  {n:"Sucuklu Mantarlı",en:"Cheese, mushroom",p:475,d:"",a:["gluten","sut"]},
+  {n:"Mantarlı Sebzeli Kaşarlı",en:"Mushroom, cheese, vegetables",p:395,d:"",a:["gluten","sut"]},
+  {n:"Kıymalı Yumurtalı",en:"Minced with egg",p:375,d:"Kıymanın üzerine kırılmış yumurta.",a:["gluten","yumurta"]},
+  {n:"Yumurtalı Kaşarlı",en:"Mozzarella and egg",p:345,d:"Kaşar ve yumurtanın hamurla buluşması.",a:["gluten","sut","yumurta"]},
+  {n:"Kaşarlı",en:"Mozzarella",p:335,d:"Kaşarın hamurla buluşması.",a:["gluten","sut"]},
+  {n:"Beyaz Peynirli",en:"White cheese",p:345,d:"",a:["gluten","sut"],tags:["vejetaryen"]},
+  {n:"Sebzeli",en:"Vegetarian",p:375,d:"Domates, biber, kaşar karışımı.",a:["gluten","sut"],tags:["vejetaryen"]},
+  {n:"Lahmacun (3 adet)",en:"Small pitta mince meat",p:450,d:"Kıyma, sebze ve baharatın buluşması.",a:["gluten"]},
+  {n:"Akdeniz Pizza",en:"Mediterranean pizza (mixed)",p:null,d:"",a:["gluten","sut"]}
+ ]},
+
+ {id:"salata",t:"Salatalar & Mezeler",en:"Salads",items:[
+  {n:"Çoban Salata",en:"Shepherd salad",p:200,d:"Kuru soğan, salatalık, domates, sivri biber, limon, maydanoz, zeytinyağı, tuz.",a:[],tags:["vegan"]},
+  {n:"Kaşık Salata",en:"Mixed salad",p:200,d:"İnce doğranmış salatalık malzemeleri, domates, marul, maydanoz, salatalık, isteğe göre zeytinyağı, nar ekşisi, limon, sirke.",a:["sulfit"],tags:["vegan"]},
+  {n:"Mevsim Salata",en:"Season salad",p:200,d:"Lahana, havuç, marul, konserve mısır, maydanoz, tuz ve zeytinyağı.",a:[],tags:["vegan"]},
+  {n:"Patlıcan Salata",en:"Fried aubergine with tomato sauce",p:225,d:"Maydanoz, domates, kırmızı lahana, limon.",a:[],tags:["vegan"]},
+  {n:"Antep Ezme",en:"Spicy tomato puree",p:75,d:"Maydanoz, domates, kırmızı lahana, limon.",a:[],tags:["acı","vegan"]},
+  {n:"Haydari",en:"Yoghurt with cucumber and garlic",p:90,d:"Maydanoz, domates, kırmızı lahana, limon.",a:["sut"],tags:["vejetaryen"]},
+  {n:"Sumaklı Soğan",en:"Onion and sumac salad",p:35,d:"Kuru soğan, maydanoz, zeytinyağı, sumak.",a:[],tags:["vegan"]},
+  {n:"Garnitür",en:"Garniture",p:null,pt:"Ücretsiz · ilave 35 ₺",d:"Maydanoz, domates, kırmızı lahana, limon.",a:[],tags:["vegan"]}
+ ]},
+
+ {id:"tatli",t:"Tatlılar",en:"Sweets",items:[
+  {n:"Künefe",en:"Turkish special sweet",p:240,d:"Hataydan gelen künefemizi kesinlikle tatmalısınız. Taş fırından pişirimi ile yüksek kalite bir tat.",a:["gluten","sut","kabuklu"]},
+  {n:"Gül Katmer (Saç Arası)",en:"Rose dessert",p:250,d:"İnce yufka içerisinde hissettiğiniz kaymakla ağzınızda dağılan bir lezzet, sıcak servis edilir.",a:["gluten","sut","kabuklu"]},
+  {n:"Antep Katmer",en:"Antep dessert",p:null,d:"İnce yufka içerisinde hissettiğiniz kaymakla ağzınızda dağılan bir lezzet, sıcak servis edilir.",a:["gluten","sut","kabuklu"]},
+  {n:"Fırında Sütlaç",en:"Rice pudding",p:150,d:"Taş fırında sütlaç denemelisiniz.",a:["sut"]},
+  {n:"Dondurma",en:"Ice cream",p:160,d:"Sade, kakao, dondurma.",a:["sut"]},
+  {n:"Kızarmış Dondurma",en:"Fried ice cream",p:null,d:"Kadayıf kaplı, sıcak servis edilir.",a:["gluten","sut","kabuklu"]}
+ ]},
+
+ {id:"cocuk",t:"Çocuk Menü",en:"Kids Meal",items:[
+  {n:"Pide Menü",en:"Half minced meat/cheese pide + buttermilk/fruit juice + toy",p:325,d:"Yarım kıymalı/kaşarlı pide + ayran/meyve suyu + oyuncak",a:["gluten","sut"]},
+  {n:"Köfte Menü",en:"Half portion meatball + buttermilk/fruit juice + toy",p:325,d:"Yarım porsiyon köfte + ayran/meyve suyu + oyuncak",a:["gluten","yumurta","sut"]},
+  {n:"Hamburger Menü",en:"Hamburger + buttermilk/fruit juice + toy",p:375,d:"Hamburger + ayran/meyve suyu + oyuncak",a:["gluten","susam","yumurta","sut"]},
+  {n:"Hamburger",en:"Plain hamburger",p:325,d:"",a:["gluten","susam","yumurta"]},
+  {n:"Patates Menü",en:"Chips + buttermilk + toy",p:295,d:"Cips + ayran + oyuncak",a:["sut"]}
+ ]},
+
+ {id:"icecek",t:"İçecekler",en:"Drinks",compact:true,note:"Yayık ayran: Konya'dan gelen özel süzme yoğurtla yapılan dövme ayranımızı sağlıkla içebilirsiniz. · 1. Çay ikramımız · 2. Çaylarımız ücretlidir.",items:[
+  {h:"Soğuk İçecekler",n:"Yayık Ayran – Büyük",en:"Butter milk big",p:70,a:["sut"]},
+  {n:"Yayık Ayran – Küçük",en:"Butter milk small",p:35,a:["sut"]},
+  {n:"Kutu Ayran – Büyük (300 ml)",en:"Butter milk box big",p:50,a:["sut"]},
+  {n:"Kutu Ayran – Küçük (175 ml)",en:"Butter milk box small",p:30,a:["sut"]},
+  {n:"Coca-Cola",p:70,a:[]},
+  {n:"Fanta",p:70,a:[]},
+  {n:"Sprite",p:70,a:[]},
+  {n:"Ice Tea",p:70,a:[]},
+  {n:"Meyve Suyu",en:"Fruit juice",p:70,a:[]},
+  {n:"Şalgam Suyu",en:"Turnip juice",p:70,a:[]},
+  {n:"Su – Büyük (1,5 lt)",en:"Water",p:55,a:[]},
+  {n:"Su – Küçük (0,5 lt)",en:"Water",p:30,a:[]},
+  {n:"Soda",en:"Mineral water",p:40,a:[]},
+  {h:"Sıcak İçecekler",n:"Çay",en:"Tea small",p:30,a:[]},
+  {n:"Duble Çay",en:"Tea big",p:45,a:[]},
+  {n:"Türk Kahvesi",en:"Turkish coffee",p:55,a:[]},
+  {n:"Nescafe",p:75,a:["sut"]},
+  {n:"Ada Çayı",en:"Island tea",p:30,a:[]},
+  {n:"Elma Çayı",en:"Apple tea",p:30,a:[]}
+ ]}
+];
+
+/* ---------- Tablo (Google Sheets) ---------- */
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9hIZwoGHbqXKSLm0IQY-60Bo_8HlpeD-DP9qCStZicB8Wqwbv0hLKOOIJfCrkzfB8B22HDjjVLNLU/pub?gid=1329076389&single=true&output=csv";
+const ALG_EN = {gluten:"Gluten (wheat)",sut:"Milk & dairy",yumurta:"Egg",susam:"Sesame",kereviz:"Celery",hardal:"Mustard",soya:"Soy",kabuklu:"Nuts (peanut etc.)",sulfit:"Sulphites"};
+const NOTES_EN = {"Tavuk ürünlerimizde TOROS markası kullanılmaktadır.":"Our chicken products are from the TOROS brand."};
+const T = {
+  tr:{ask:"Fiyat için garsona sorunuz",hello:"Hoş Geldiniz",click:"Menü için tıklayın",review:"Bizi değerlendirin",foot:"Kullandığımız yoğurt, peynir, tereyağı, un ve et Konya ve Ereğli ilçemizden gelmektedir. Etlerimiz İslami usullere göre kesilmiş olup helal gıda ürünleri kullanılmaktadır.",enjoy:"Afiyet Olsun",hot:"acı",veg:"vejetaryen",vegan:"vegan"},
+  en:{ask:"Ask your server for the price",hello:"Welcome",click:"Tap a category to open the menu",review:"Rate us on Google",foot:"The yoghurt, cheese, butter, flour and meat we use come from the Konya and Ereğli region. Our meat is slaughtered according to Islamic rules and is halal.",enjoy:"Enjoy your meal",hot:"spicy",veg:"vegetarian",vegan:"vegan"}
+};
+let lang = "tr"; try{ lang = localStorage.getItem("lang")||"tr"; }catch(e){}
+let MENU = FALLBACK_MENU;
+
+function parseCSV(t){
+  const rows=[]; let r=[],f="",q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){ if(c=='"'){ if(t[i+1]=='"'){f+='"';i++} else q=false } else f+=c }
+    else if(c=='"') q=true;
+    else if(c==','){ r.push(f); f="" }
+    else if(c=='\n'||c=='\r'){ if(c=='\r'&&t[i+1]=='\n') i++; r.push(f); f=""; if(r.some(x=>x.trim()!=="")) rows.push(r); r=[] }
+    else f+=c;
+  }
+  if(f!==""||r.length){ r.push(f); if(r.some(x=>x.trim()!=="")) rows.push(r) }
+  return rows;
+}
+const slugify = s => s.toLowerCase().replace(/ı/g,"i").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ü/g,"u").replace(/ö/g,"o").replace(/ç/g,"c").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+function menuFromCSV(text){
+  const rows=parseCSV(text); if(rows.length<2) throw new Error("boş tablo");
+  const H=rows[0].map(x=>x.trim()); const col=n=>H.indexOf(n);
+  const ci={cat:col("Kategori"),sub:col("Alt Başlık"),n:col("Ürün Adı"),en:col("İngilizce Ad"),p:col("Fiyat (₺)"),d:col("Açıklama"),den:col("Açıklama (EN)"),ic:col("İçerik ve Servis"),icen:col("İçerik ve Servis (EN)"),a:col("Alerjenler"),tg:col("Etiketler"),img:col("Fotoğraf"),show:col("Menüde Göster")};
+  if(ci.cat<0||ci.n<0) throw new Error("başlıklar eksik");
+  const algByName={}; Object.entries(ALG).forEach(([k,v])=>algByName[v.n.toLowerCase()]=k);
+  const out=[]; const byName={};
+  rows.slice(1).forEach(r=>{
+    const g=i=>i<0?"":(r[i]||"").trim();
+    const cat=g(ci.cat), name=g(ci.n); if(!cat||!name) return;
+    if(g(ci.show).toLowerCase()==="hayır"||g(ci.show).toLowerCase()==="hayir") return;
+    let c=byName[cat];
+    if(!c){ const fb=FALLBACK_MENU.find(x=>x.t===cat)||{};
+      c={id:fb.id||slugify(cat),t:cat,en:fb.en||"",note:fb.note||"",compact:!!fb.compact,cover:fb.cover,items:[],_sub:null}; byName[cat]=c; out.push(c); }
+    const pr=g(ci.p); let p=null,pt=null;
+    if(pr){ if(/^[\d.,\s]+$/.test(pr)) p=parseInt(pr.replace(/[.,\s]/g,""),10); else pt=pr; }
+    const sub=g(ci.sub); const h=(sub&&sub!==c._sub)?sub:undefined; if(sub) c._sub=sub;
+    const a=g(ci.a).split(",").map(x=>algByName[x.trim().toLowerCase()]).filter(Boolean);
+    const tags=g(ci.tg).split(",").map(x=>x.trim().toLowerCase()).filter(Boolean);
+    let img=g(ci.img); if(img&&!/^(https?:|\/|img\/)/.test(img)) img="img/"+img;
+    c.items.push({n:name,en:g(ci.en),p,pt,d:g(ci.d),den:g(ci.den),ic:g(ci.ic),icen:g(ci.icen),a,tags:tags.map(x=>x==="acı"||x==="aci"?"acı":x),img:img||null,h});
+  });
+  if(!out.length) throw new Error("ürün yok");
+  return out;
+}
+
+/* ---------- Render ---------- */
+const $ = s => document.querySelector(s);
+const PH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 3v8a2 2 0 0 0 2 2v8M11 3v8M5 3v8M17 21V3c-2 1-3 4-3 8h3"/></svg>';
+const money = p => p==null ? "" : p.toLocaleString("tr-TR")+" ₺";
+const L = () => T[lang];
+const algName = k => lang==="en" ? ALG_EN[k] : ALG[k].n;
+const title = it => lang==="en" && it.en ? it.en : it.n;
+const subt  = it => lang==="en" ? (it.icen||"") : (it.ic||"");
+const desc  = it => lang==="en" && it.den ? it.den : it.d;
+const tagTxt = t => t==="acı" ? "🌶 "+L().hot : t==="vejetaryen" ? L().veg : t==="vegan" ? L().vegan : t;
+
+function card(c,it){
+  const algs=(it.a||[]).filter(k=>ALG[k]).map(k=>`<span class="ac"><i>${ALG[k].e}</i>${algName(k)}</span>`).join("");
+  const tags=(it.tags||[]).map(t=>`<i class="tag ${t==='acı'?'hot':''}">${tagTxt(t)}</i>`).join("");
+  const price = it.pt ? `<div class="price">${it.pt}</div>` : it.p==null ? `<div class="price ask">${L().ask}</div>` : `<div class="price">${money(it.p)}</div>`;
+  const im=it.img;
+  const photo=`<div class="photo">${im?`<img src="${im}" alt="${title(it)}" loading="lazy" onerror="this.parentNode.innerHTML=PH">`:PH}</div>`;
+  const toros=/tavuk|sucuk|köri|akdeniz/i.test(it.n)?`<img class="toros" src="img/logos/toros.png" alt="Akdeniz Toros">`:"";
+  return `<article class="item"><div class="txt">
+      <h3>${title(it)}</h3>${subt(it)?`<div class="en">${subt(it)}</div>`:""}
+      ${price}
+      ${desc(it)?`<div class="desc">${desc(it)}</div>`:""}
+      ${(algs||tags)?`<div class="alg">${tags}${algs}</div>`:""}
+    </div>${toros}${photo}</article>`;
+}
+function row(it){
+  return (it.h?`<div class="sub">${it.h}</div>`:"")+`<div class="row">
+    <div class="n"><b>${title(it)}</b>${desc(it)?`<small>${desc(it)}</small>`:""}</div>
+    <div class="p">${it.p==null?(it.pt||""):money(it.p)}</div></div>`;
+}
+const COLORS=["#7a1f2b","#8a3a1c","#5b2a3a","#6b4a1e","#4a2a2a","#7a2c14","#5a1a2e","#6a3a20","#3d2a40"];
+function panel(c){
+  const note = lang==="en" ? (NOTES_EN[c.note]||c.note) : c.note;
+  return `${note?`<div class="cat-note">${note}</div>`:""}
+   ${c.compact?`<div class="list">${c.items.map(row).join("")}</div>`
+               :`<div class="grid">${c.items.map(it=>card(c,it)).join("")}</div>`}`;
+}
+function renderHome(){
+  const open=new Set([...document.querySelectorAll(".panel:not([hidden])")].map(p=>p.parentNode.id));
+  $("#tiles").innerHTML = MENU.map((c,i)=>{
+    const t1=lang==="en"&&c.en?c.en:c.t, t2=lang==="en"?(c.en?c.t:""):c.en;
+    return `<div class="acc" id="${c.id}">
+    <button class="tile${open.has(c.id)?" open":""}${c.cover?" has-cover":""}" ${c.cover?`style="background-image:url(${c.cover})"`:""}>
+      <div><h2>${t1}</h2><span>${t2}</span></div>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    <div class="panel" ${open.has(c.id)?"":"hidden"}>${panel(c)}</div></div>`}).join("");
+  document.querySelectorAll(".tile").forEach(t=>t.onclick=()=>{
+    const p=t.nextElementSibling, o=p.hidden;
+    p.hidden=!o; t.classList.toggle("open",o);
+    if(o) t.scrollIntoView({behavior:"smooth",block:"start"});
+  });
+  $("#hello").textContent=L().hello; $("#click").textContent=L().click; $("#gTxt").textContent=L().review;
+  $("#foot").innerHTML=`<b>${L().enjoy}</b>${L().foot}`;
+  document.documentElement.lang=lang; document.querySelector(".lang").dataset.l=lang;
+  document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
+}
+document.querySelectorAll(".lang button").forEach(b=>b.onclick=()=>{
+  if(b.dataset.l===lang) return;
+  lang=b.dataset.l; try{localStorage.setItem("lang",lang)}catch(e){};
+  document.querySelector(".lang").dataset.l=lang;
+  document.body.classList.add("swap");
+  setTimeout(()=>{renderHome();document.body.classList.remove("swap")},420);
+});
+
+/* önce son çalışan menü (varsa), sonra güncel tablo */
+try{ const saved=localStorage.getItem("menuCache"); if(saved) MENU=JSON.parse(saved); }catch(e){}
+renderHome();
+fetch(CSV_URL+"&t="+Date.now()).then(r=>{ if(!r.ok) throw new Error(r.status); return r.text() })
+  .then(t=>{ MENU=menuFromCSV(t); try{localStorage.setItem("menuCache",JSON.stringify(MENU))}catch(e){}; renderHome(); })
+  .catch(e=>console.warn("Tablo okunamadı, kayıtlı menü gösteriliyor:",e));
+</script>
+<script>
+(function(){
+  var st=document.getElementById('stage'),kt=document.getElementById('kt');
+  function setup(){
+    var S=st.clientWidth,tw=kt.offsetWidth,G=80+10+tw,left=Math.max(4,(S-G)/2),lc=left+40,cxo=Math.max(S/2,214,lc);
+    st.style.setProperty('--S',S+'px');st.style.setProperty('--lc',lc+'px');st.style.setProperty('--cxo',cxo+'px');st.style.setProperty('--sh',(cxo-lc)+'px');
+  }
+  setup();addEventListener('resize',setup);
+  function play(){document.body.classList.remove('go');void st.offsetWidth;setup();document.body.classList.add('go')}
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){requestAnimationFrame(play)}
+  st.addEventListener('click',function(){if(!matchMedia('(prefers-reduced-motion:reduce)').matches)play()});
+})();
+</script>
+</body>
+</html>
