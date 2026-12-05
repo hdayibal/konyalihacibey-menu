@@ -496,10 +496,22 @@ function panel(c){
    ${c.compact?`<div class="list">${c.items.map(row).join("")}</div>`
                :`<div class="grid">${c.items.map(it=>card(c,it)).join("")}</div>`}`;
 }
+const CAT_TAG=[
+ [/çorba|yan ür/i,"Sıcak başlangıçlar, pilav ve közlenmiş yanlıklar","Warm starters, pilafs and fire-roasted sides"],
+ [/ızgara|izgara/i,"Közde pişen kebaplar, şişler ve pirzolalar","Kebabs, skewers and chops grilled over embers"],
+ [/tavuk/i,"Marine edilmiş, közde pişen sulu tavuklar","Marinated chicken, juicy from the grill"],
+ [/dürüm/i,"Lavaşa sarılı, sıcacık ve doyurucu","Warm, hearty and wrapped in flatbread"],
+ [/pide/i,"Fırından yeni çıkmış, bol malzemeli pideler","Fresh from the oven, generously topped"],
+ [/salata|meze/i,"Taze, ferah ve ızgaranın yanına tam uyan","Fresh, light and perfect beside the grill"],
+ [/tatlı/i,"Yemeğin tatlı finali","The sweet finish to your meal"],
+ [/çocuk/i,"Küçük misafirlerimiz için, sürpriz oyuncakla","For our little guests, with a surprise toy"],
+ [/[iİ]çecek/i,"Soğuk ve sıcak içecekler","Cold and hot drinks"]
+];
+const catTag=c=>{const m=CAT_TAG.find(x=>x[0].test(c.t));return m?(lang==="en"?m[2]:m[1]):""};
 function renderHome(){
   const open=new Set([...document.querySelectorAll(".panel:not([hidden])")].map(p=>p.parentNode.id));
   $("#tiles").innerHTML = MENU.map((c,i)=>{
-    const t1=lang==="en"&&c.en?c.en:c.t, t2=lang==="en"?(c.en?c.t:""):c.en;
+    const t1=lang==="en"&&c.en?c.en:c.t, t2=catTag(c);
     return `<div class="acc" id="${c.id}">
     <button class="tile${open.has(c.id)?" open":""}${c.cover?" has-cover":""}" ${c.cover?`style="background-image:url(${c.cover})"`:""}>
       <div><h2>${t1}</h2><span>${t2}</span></div>
