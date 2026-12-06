@@ -205,13 +205,14 @@ body.go .ov .sb{animation:blinkB .8s steps(1) 1.4s infinite}
 
 
 /* dil geçişi */
-#tiles,.welcome,.about,#gTxt{transition:opacity .4s ease}
-body.swap #tiles,body.swap .welcome,body.swap .about,body.swap #gTxt{opacity:0}
+#tiles,.welcome,.about,#gTxt,.imgnote{transition:opacity .4s ease}
+body.swap #tiles,body.swap .welcome,body.swap .about,body.swap #gTxt,body.swap .imgnote{opacity:0}
 .lang{position:relative;overflow:hidden}
 .lang::before{content:"";position:absolute;top:0;bottom:0;left:0;width:50%;background:var(--gold);border-radius:999px;transition:transform .38s cubic-bezier(.65,0,.25,1)}
 .lang[data-l="en"]::before{transform:translateX(100%)}
 .lang button{position:relative;z-index:1;min-width:46px;text-align:center;transition:color .3s ease}
 .lang button.on{background:none;color:#2a1a17}
+.imgnote{text-align:center;font-size:11px;letter-spacing:.4px;color:rgba(255,255,255,.4);padding:16px 16px 0}
 </style>
 </head>
 <body>
@@ -251,10 +252,11 @@ body.swap #tiles,body.swap .welcome,body.swap .about,body.swap #gTxt{opacity:0}
   <div class="info">
     <div class="soc">
       <a href="https://www.instagram.com/konyalihacibey/" target="_blank" rel="noopener"><img src="img/logos/instagram.png" alt="Instagram"><span>@konyalihacibey</span></a>
-      <a id="gLink" href="https://www.google.com/maps/search/?api=1&query=Konyal%C4%B1+Hac%C4%B1bey+Alanya" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path fill="#fbbc04" d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z"/></svg><span id="gTxt">Bizi değerlendirin</span></a>
+      <a id="gLink" href="https://g.page/r/CSqwB7VMEL6HEBM/review" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path fill="#fbbc04" d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z"/></svg><span id="gTxt">Bizi değerlendirin</span></a>
     </div>
     <div class="pay"><img src="img/logos/toros.png" alt="Akdeniz Toros" class="p-t"><img src="img/logos/multinet.png" alt="Multinet" class="p-m"><img src="img/logos/ticket-edenred.png" alt="Ticket Edenred" class="p-k"></div>
   </div>
+  <p class="imgnote" id="disc">Ürün görselleri temsilidir.</p>
 </section>
 
 <section class="welcome" id="welcome">
@@ -414,8 +416,8 @@ const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS9hIZwoGHbqXKS
 const ALG_EN = {gluten:"Gluten (wheat)",sut:"Milk & dairy",yumurta:"Egg",susam:"Sesame",kereviz:"Celery",hardal:"Mustard",soya:"Soy",kabuklu:"Nuts (peanut etc.)",sulfit:"Sulphites"};
 const NOTES_EN = {"Tavuk ürünlerimizde TOROS markası kullanılmaktadır.":"Our chicken products are from the TOROS brand."};
 const T = {
-  tr:{ask:"Fiyat için garsona sorunuz",hello:"Hoş Geldiniz",click:"Menü için tıklayın",review:"Bizi değerlendirin",foot:"Kullandığımız yoğurt, peynir, tereyağı, un ve et Konya ve Ereğli ilçemizden gelmektedir. Etlerimiz İslami usullere göre kesilmiş olup helal gıda ürünleri kullanılmaktadır.",enjoy:"Afiyet Olsun",hot:"acı",veg:"vejetaryen",vegan:"vegan"},
-  en:{ask:"Ask your server for the price",hello:"Welcome",click:"Tap a category to open the menu",review:"Rate us on Google",foot:"The yoghurt, cheese, butter, flour and meat we use come from the Konya and Ereğli region. Our meat is slaughtered according to Islamic rules and is halal.",enjoy:"Enjoy your meal",hot:"spicy",veg:"vegetarian",vegan:"vegan"}
+  tr:{ask:"Fiyat için garsona sorunuz",hello:"Hoş Geldiniz",click:"Menü için tıklayın",review:"Bizi değerlendirin",disc:"Ürün görselleri temsilidir.",foot:"Kullandığımız yoğurt, peynir, tereyağı, un ve et Konya ve Ereğli ilçemizden gelmektedir. Etlerimiz İslami usullere göre kesilmiş olup helal gıda ürünleri kullanılmaktadır.",enjoy:"Afiyet Olsun",hot:"acı",veg:"vejetaryen",vegan:"vegan"},
+  en:{ask:"Ask your server for the price",hello:"Welcome",click:"Tap a category to open the menu",review:"Rate us on Google",disc:"Product photos are for illustration purposes only.",foot:"The yoghurt, cheese, butter, flour and meat we use come from the Konya and Ereğli region. Our meat is slaughtered according to Islamic rules and is halal.",enjoy:"Enjoy your meal",hot:"spicy",veg:"vegetarian",vegan:"vegan"}
 };
 let lang = "tr"; try{ lang = localStorage.getItem("lang")||"tr"; }catch(e){}
 let MENU = FALLBACK_MENU;
@@ -508,9 +510,11 @@ const CAT_TAG=[
  [/[iİ]çecek/i,"Soğuk ve sıcak içecekler","Cold and hot drinks"]
 ];
 const catTag=c=>{const m=CAT_TAG.find(x=>x[0].test(c.t));return m?(lang==="en"?m[2]:m[1]):""};
+const CAT_ORD=[/çorba|yan ür/i,/[ıi]zgara/i,/tavuk/i,/dürüm/i,/pide/i,/çocuk/i,/salata|meze/i,/tatlı/i,/[iİ]çecek/i];
+const catIdx=c=>{const i=CAT_ORD.findIndex(r=>r.test(c.t));return i<0?99:i};
 function renderHome(){
   const open=new Set([...document.querySelectorAll(".panel:not([hidden])")].map(p=>p.parentNode.id));
-  $("#tiles").innerHTML = MENU.map((c,i)=>{
+  $("#tiles").innerHTML = [...MENU].sort((a,b)=>catIdx(a)-catIdx(b)).map((c,i)=>{
     const t1=lang==="en"&&c.en?c.en:c.t, t2=catTag(c);
     return `<div class="acc" id="${c.id}">
     <button class="tile${open.has(c.id)?" open":""}${c.cover?" has-cover":""}" ${c.cover?`style="background-image:url(${c.cover})"`:""}>
@@ -522,7 +526,7 @@ function renderHome(){
     p.hidden=!o; t.classList.toggle("open",o);
     if(o) t.scrollIntoView({behavior:"smooth",block:"start"});
   });
-  $("#hello").textContent=L().hello; $("#click").textContent=L().click; $("#gTxt").textContent=L().review;
+  $("#hello").textContent=L().hello; $("#click").textContent=L().click; $("#gTxt").textContent=L().review; $("#disc").textContent=L().disc;
   $("#foot").innerHTML=`<b>${L().enjoy}</b>${L().foot}`;
   document.documentElement.lang=lang; document.querySelector(".lang").dataset.l=lang;
   document.querySelectorAll(".lang button").forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
