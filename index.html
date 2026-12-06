@@ -421,6 +421,9 @@ const T = {
 };
 let lang = "tr"; try{ lang = localStorage.getItem("lang")||"tr"; }catch(e){}
 let MENU = FALLBACK_MENU;
+let CATS = {}; try{ CATS = JSON.parse(localStorage.getItem("catCache")||"{}") }catch(e){}
+const ci = c => CATS[(c.t||"").trim()] || null;
+const CAT_URL = CSV_URL.replace("gid=1329076389","gid=838982725");
 
 function parseCSV(t){
   const rows=[]; let r=[],f="",q=false;
@@ -493,7 +496,7 @@ function row(it){
 }
 const COLORS=["#7a1f2b","#8a3a1c","#5b2a3a","#6b4a1e","#4a2a2a","#7a2c14","#5a1a2e","#6a3a20","#3d2a40"];
 function panel(c){
-  const note = lang==="en" ? (NOTES_EN[c.note]||c.note) : c.note;
+  const k=ci(c); const note = k ? (lang==="en" ? (k.noteEn||NOTES_EN[k.note]||k.note) : k.note) : (lang==="en" ? (NOTES_EN[c.note]||c.note) : c.note);
   return `${note?`<div class="cat-note">${note}</div>`:""}
    ${c.compact?`<div class="list">${c.items.map(row).join("")}</div>`
                :`<div class="grid">${c.items.map(it=>card(c,it)).join("")}</div>`}`;
@@ -509,13 +512,13 @@ const CAT_TAG=[
  [/çocuk/i,"Küçük misafirlerimiz için, sürpriz oyuncakla","For our little guests, with a surprise toy"],
  [/[iİ]çecek/i,"Soğuk ve sıcak içecekler","Cold and hot drinks"]
 ];
-const catTag=c=>{const m=CAT_TAG.find(x=>x[0].test(c.t));return m?(lang==="en"?m[2]:m[1]):""};
+const catTag=c=>{const k=ci(c);if(k){const v=lang==="en"?k.tagEn:k.tag;if(v)return v}const m=CAT_TAG.find(x=>x[0].test(c.t));return m?(lang==="en"?m[2]:m[1]):""};
 const CAT_ORD=[/çorba|yan ür/i,/[ıi]zgara/i,/tavuk/i,/dürüm/i,/pide/i,/çocuk/i,/salata|meze/i,/tatlı/i,/[iİ]çecek/i];
 const catIdx=c=>{const i=CAT_ORD.findIndex(r=>r.test(c.t));return i<0?99:i};
 function renderHome(){
   const open=new Set([...document.querySelectorAll(".panel:not([hidden])")].map(p=>p.parentNode.id));
-  $("#tiles").innerHTML = [...MENU].sort((a,b)=>catIdx(a)-catIdx(b)).map((c,i)=>{
-    const t1=lang==="en"&&c.en?c.en:c.t, t2=catTag(c);
+  $("#tiles").innerHTML = [...MENU].filter(c=>{const k=ci(c);return !(k&&k.show==="hayır")}).sort((a,b)=>catIdx(a)-catIdx(b)).map((c,i)=>{
+    const k=ci(c), en=(k&&k.en)||c.en, t1=lang==="en"&&en?en:c.t, t2=catTag(c);
     return `<div class="acc" id="${c.id}">
     <button class="tile${open.has(c.id)?" open":""}${c.cover?" has-cover":""}" ${c.cover?`style="background-image:url(${c.cover})"`:""}>
       <div><h2>${t1}</h2><span>${t2}</span></div>
@@ -544,7 +547,14 @@ try{ const saved=localStorage.getItem("menuCache"); if(saved) MENU=JSON.parse(sa
 renderHome();
 fetch(CSV_URL+"&t="+Date.now()).then(r=>{ if(!r.ok) throw new Error(r.status); return r.text() })
   .then(t=>{ MENU=menuFromCSV(t); try{localStorage.setItem("menuCache",JSON.stringify(MENU))}catch(e){}; renderHome(); })
-  .catch(e=>console.warn("Tablo okunamadı, kayıtlı menü gösteriliyor:",e));
+  .catch(e=>console.warn("Tablo okunamadı, kayıtlı menü gösteriliyor:",e))
+  .then(()=>fetch(CAT_URL+"&t="+Date.now())).then(r=>{ if(!r.ok) throw new Error(r.status); return r.text() })
+  .then(t=>{ const rows=parseCSV(t), H=rows[0].map(x=>x.trim()), ix=n=>H.indexOf(n); const m={};
+    rows.slice(1).forEach(r=>{ const g=n=>ix(n)<0?"":(r[ix(n)]||"").trim(); const name=g("Kategori"); if(!name) return;
+      m[name]={en:g("İngilizce Ad"),note:g("Not"),noteEn:g("Not (EN)"),tag:g("Alt Yazı"),tagEn:g("Alt Yazı (EN)"),show:g("Menüde Göster").toLowerCase().replace("hayir","hayır")}; });
+    if(!Object.keys(m).length) throw new Error("boş");
+    CATS=m; try{localStorage.setItem("catCache",JSON.stringify(m))}catch(e){}; renderHome(); })
+  .catch(e=>console.warn("Kategori sayfası okunamadı:",e));
 </script>
 <script>
 (function(){
